@@ -1,0 +1,1 @@
+window.shopCart = { load: () => {try {return JSON.parse(localStorage.getItem('shopease-cart-v1') || '[]');} catch {return [];}}, save: rows => localStorage.setItem('shopease-cart-v1', JSON.stringify(rows)) };

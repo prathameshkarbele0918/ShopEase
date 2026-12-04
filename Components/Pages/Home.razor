@@ -1,0 +1,9 @@
+@page "/"
+@rendermode InteractiveServer
+@inject Catalog Catalog
+@inject CartState State
+<PageTitle>ShopEase | Shop</PageTitle>
+<section class="hero"><div><p class="eyebrow">EVERYDAY ESSENTIALS</p><h1>Find your next favorite.</h1><p>Thoughtfully selected tech, home and lifestyle products.</p><a class="button" href="#products">Explore products</a></div><div class="heroart" aria-hidden="true">🛍️</div></section>
+<section id="products"><div class="sectionhead"><h2>Shop the collection</h2><a href="/cart">Cart (@State.Count)</a></div><div class="filters"><label>Search products<input type="search" @bind="search" @bind:event="oninput" placeholder="Try headphones"/></label><label>Category<select @bind="category"><option>All</option>@foreach(var c in Catalog.Products.Select(x=>x.Category).Distinct()){<option>@c</option>}</select></label></div>
+<p role="status">@message</p><div class="grid">@foreach(var product in Filtered){<ProductCard @key="product.Id" Item="product" Ready="State.Ready" OnAdd="Add"/>}</div>@if(!Filtered.Any()){<p>No matching products.</p>}</section>
+@code { string search="",category="All",message=""; IEnumerable<Product> Filtered => Catalog.Products.Where(x=>(category=="All"||x.Category==category)&&x.Name.Contains(search,StringComparison.OrdinalIgnoreCase)); protected override async Task OnAfterRenderAsync(bool first){if(first){await State.Load();StateHasChanged();}} async Task Add(int id){await State.Add(id);message="Added to cart.";} }

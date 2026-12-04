@@ -1,0 +1,12 @@
+@page "/login"
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@using ShopEase.Data
+@inject IDbContextFactory<ShopDb> Factory
+@inject IPasswordHasher<Customer> Hasher
+@inject NavigationManager Nav
+<PageTitle>Sign in</PageTitle><h1>Sign in</h1><EditForm Model="Input!" FormName="login" OnValidSubmit="LoginUser"><DataAnnotationsValidator/><ValidationSummary/><label>Email<InputText type="email" autocomplete="email" @bind-Value="Input!.Email"/></label><label>Password<InputText type="password" autocomplete="current-password" @bind-Value="Input!.Password"/></label><button type="submit">Sign in</button></EditForm><p role="alert">@error</p><p>New here? <a href="/register">Create account</a></p>
+@code { [CascadingParameter] public HttpContext HttpContext{get;set;}=default!; [SupplyParameterFromForm] public LoginInput? Input{get;set;} string error=""; protected override void OnInitialized()=>Input??=new(); async Task LoginUser(){await using var db=await Factory.CreateDbContextAsync();var email=Input!.Email.Trim().ToUpperInvariant();var user=await db.Customers.SingleOrDefaultAsync(x=>x.Email==email);if(user==null||Hasher.VerifyHashedPassword(user,user.PasswordHash,Input.Password)==PasswordVerificationResult.Failed){error="Invalid email or password.";return;}var identity=new ClaimsIdentity(new[]{new Claim(ClaimTypes.NameIdentifier,user.Id.ToString()),new Claim(ClaimTypes.Name,user.Email)},CookieAuthenticationDefaults.AuthenticationScheme);await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,new ClaimsPrincipal(identity));Nav.NavigateTo("/account");} public class LoginInput{[Required,EmailAddress,StringLength(254)]public string Email{get;set;}="";[Required,StringLength(128)]public string Password{get;set;}="";} }

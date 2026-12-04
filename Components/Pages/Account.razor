@@ -1,0 +1,7 @@
+@page "/account"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject NavigationManager Nav
+<h1>Your account</h1><AuthorizeView><Authorized><p>Signed in as @context.User.Identity?.Name</p></Authorized></AuthorizeView><form method="post" @formname="logout" @onsubmit="Logout"><AntiforgeryToken/><button type="submit">Sign out</button></form>
+@code{[CascadingParameter] public HttpContext HttpContext{get;set;}=default!;async Task Logout(){await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);Nav.NavigateTo("/");}}

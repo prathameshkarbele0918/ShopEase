@@ -1,0 +1,7 @@
+@page "/checkout"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@inject CartState State
+<PageTitle>Checkout</PageTitle><h1>Demo checkout</h1><p>No payment is collected and no order is shipped.</p>
+@if(done){<p role="status">Demo order completed. Thank you!</p><a href="/">Continue shopping</a>}else if(!State.Ready){<p>Loading cart…</p>}else if(State.Count==0){<p>Your cart is empty.</p>}else{<EditForm Model="form" OnValidSubmit="Submit"><DataAnnotationsValidator/><ValidationSummary/><label>Name<InputText @bind-Value="form.Name"/></label><label>Delivery address (fictional only)<InputText @bind-Value="form.Address"/></label><p>Total: ₹@State.Total.ToString("N0")</p><button type="submit">Place demo order</button></EditForm>}
+@code { bool done; OrderForm form=new(); protected override async Task OnAfterRenderAsync(bool first){if(first){await State.Load();StateHasChanged();}} async Task Submit(){if(State.Count==0)return;await State.Clear();done=true;} class OrderForm{[Required,StringLength(100)]public string Name{get;set;}="";[Required,StringLength(250,MinimumLength=5)]public string Address{get;set;}="";} }

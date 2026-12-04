@@ -1,0 +1,9 @@
+@page "/register"
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using ShopEase.Data
+@inject IDbContextFactory<ShopDb> Factory
+@inject IPasswordHasher<Customer> Hasher
+@inject NavigationManager Nav
+<PageTitle>Register</PageTitle><h1>Create account</h1><p>Use a fictional email and a unique demo password.</p><EditForm Model="Input!" FormName="register" OnValidSubmit="RegisterUser"><DataAnnotationsValidator/><ValidationSummary/><label>Email<InputText type="email" autocomplete="email" @bind-Value="Input!.Email"/></label><label>Password (12–128 characters)<InputText type="password" autocomplete="new-password" @bind-Value="Input!.Password"/></label><button type="submit">Register</button></EditForm><p role="alert">@error</p>
+@code{[SupplyParameterFromForm] public RegisterInput? Input{get;set;} string error="";protected override void OnInitialized()=>Input??=new();async Task RegisterUser(){await using var db=await Factory.CreateDbContextAsync();var user=new Customer{Email=Input!.Email.Trim().ToUpperInvariant()};user.PasswordHash=Hasher.HashPassword(user,Input.Password);db.Customers.Add(user);try{await db.SaveChangesAsync();}catch(DbUpdateException){error="Unable to create account. Try another email.";return;}Nav.NavigateTo("/login");}public class RegisterInput{[Required,EmailAddress,StringLength(254)]public string Email{get;set;}="";[Required,StringLength(128,MinimumLength=12)]public string Password{get;set;}="";}}

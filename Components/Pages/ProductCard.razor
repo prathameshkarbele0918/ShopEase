@@ -1,0 +1,2 @@
+<article class="product"><div class="productart" aria-hidden="true">@Item.Icon</div><div class="productbody"><small>@Item.Category</small><h3>@Item.Name</h3><p>@Item.Description</p><div class="sectionhead"><strong>₹@Item.Price.ToString("N0")</strong><button disabled="@(!Ready)" @onclick="()=>OnAdd.InvokeAsync(Item.Id)">Add to cart</button></div></div></article>
+@code { [Parameter,EditorRequired] public Product Item {get;set;}=default!; [Parameter] public bool Ready {get;set;} [Parameter] public EventCallback<int> OnAdd {get;set;} }

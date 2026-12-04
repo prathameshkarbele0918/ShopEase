@@ -1,0 +1,4 @@
+@inherits LayoutComponentBase
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="/">ShopEase<span>.</span></a><nav aria-label="Main navigation"><NavLink href="/" Match="NavLinkMatch.All">Shop</NavLink><NavLink href="/cart">Cart</NavLink><AuthorizeView><Authorized><a href="/account">Account</a></Authorized><NotAuthorized><a href="/login">Sign in</a></NotAuthorized></AuthorizeView></nav></header>
+<main id="main">@Body</main><footer>ShopEase · Learning storefront · No real payments</footer>
